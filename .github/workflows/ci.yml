@@ -1,0 +1,43 @@
+---
+name: CI
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  policies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest ruff yamllint
+      - run: ruff check .
+      - run: yamllint .
+      - run: python scripts/validate_policies.py scps iam
+      - run: pytest -q
+
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -recursive -check
+      - name: Validate modules and examples
+        run: |
+          dirs="terraform/modules/org-scps
+            terraform/examples/org-scps
+            terraform/examples/account-baseline"
+          for dir in $dirs; do
+            (
+              cd "$dir"
+              terraform init -backend=false -input=false
+              terraform validate
+            )
+          done
