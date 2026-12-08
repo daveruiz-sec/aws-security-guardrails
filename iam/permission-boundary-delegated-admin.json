@@ -1,0 +1,63 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowApplicationServices",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:*",
+        "dynamodb:*",
+        "ec2:*",
+        "ecs:*",
+        "lambda:*",
+        "logs:*",
+        "s3:*",
+        "sqs:*",
+        "sns:*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "AllowRoleCreationOnlyWithBoundary",
+      "Effect": "Allow",
+      "Action": [
+        "iam:AttachRolePolicy",
+        "iam:CreateRole",
+        "iam:DeleteRolePolicy",
+        "iam:DetachRolePolicy",
+        "iam:PutRolePolicy"
+      ],
+      "Resource": "arn:aws:iam::*:role/app-*",
+      "Condition": {
+        "StringEquals": {
+          "iam:PermissionsBoundary": "arn:aws:iam::123456789012:policy/delegated-admin-boundary"
+        }
+      }
+    },
+    {
+      "Sid": "DenyBoundaryRemovalOrEdit",
+      "Effect": "Deny",
+      "Action": [
+        "iam:CreatePolicyVersion",
+        "iam:DeletePolicy",
+        "iam:DeletePolicyVersion",
+        "iam:DeleteRolePermissionsBoundary",
+        "iam:SetDefaultPolicyVersion"
+      ],
+      "Resource": [
+        "arn:aws:iam::123456789012:policy/delegated-admin-boundary",
+        "arn:aws:iam::*:role/app-*"
+      ]
+    },
+    {
+      "Sid": "DenyUserAndKeyCreation",
+      "Effect": "Deny",
+      "Action": [
+        "iam:CreateAccessKey",
+        "iam:CreateLoginProfile",
+        "iam:CreateUser"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
