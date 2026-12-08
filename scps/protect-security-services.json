@@ -29,6 +29,7 @@
         "guardduty:DisassociateFromAdministratorAccount",
         "guardduty:DisassociateMembers",
         "guardduty:StopMonitoringMembers",
+        "guardduty:UpdateDetector",
         "securityhub:BatchDisableStandards",
         "securityhub:DeleteMembers",
         "securityhub:DisableSecurityHub",

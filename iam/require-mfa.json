@@ -9,7 +9,6 @@
         "iam:EnableMFADevice",
         "iam:GetUser",
         "iam:ListMFADevices",
-        "iam:ListVirtualMFADevices",
         "iam:ResyncMFADevice",
         "iam:ChangePassword"
       ],
@@ -17,6 +16,12 @@
         "arn:aws:iam::*:user/${aws:username}",
         "arn:aws:iam::*:mfa/${aws:username}"
       ]
+    },
+    {
+      "Sid": "AllowListVirtualMfaDevices",
+      "Effect": "Allow",
+      "Action": "iam:ListVirtualMFADevices",
+      "Resource": "*"
     },
     {
       "Sid": "DenyAllExceptMfaSetupWhenNoMfa",

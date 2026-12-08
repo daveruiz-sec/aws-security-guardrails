@@ -20,7 +20,7 @@ Control mappings are indicative, not an audit determination.
 | Control | Test that should now be denied |
 |---|---|
 | Root user | Sign in as root in a member account and call `sts:GetCallerIdentity` plus any other API |
-| Protect security services | `aws cloudtrail stop-logging --name <trail>` as a non-break-glass role |
+| Protect security services | As a non-break-glass role: `aws cloudtrail stop-logging --name <trail>` and `aws guardduty update-detector --detector-id <id> --no-enable` |
 | Region restriction | `aws ec2 describe-vpcs --region eu-west-1` |
 | IMDSv2 | `aws ec2 run-instances ... --metadata-options HttpTokens=optional` |
 | S3 public access | `aws s3api put-public-access-block --bucket <b> --public-access-block-configuration BlockPublicAcls=false,...` |

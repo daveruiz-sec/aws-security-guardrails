@@ -22,6 +22,28 @@ def test_repository_policies_have_no_errors():
     assert [f for f in findings if f.level == "error"] == []
 
 
+def test_guardduty_cannot_be_disabled_except_break_glass():
+    policy = json.loads((ROOT / "scps" / "protect-security-services.json").read_text())
+    denied = [
+        stmt
+        for stmt in policy["Statement"]
+        if stmt.get("Effect") == "Deny" and "guardduty:UpdateDetector" in stmt.get("Action", [])
+    ]
+    assert len(denied) == 1
+    assert denied[0]["Condition"]["ArnNotLike"]["aws:PrincipalArn"].endswith("role/security-break-glass")
+
+
+def test_list_virtual_mfa_devices_allows_wildcard_resource():
+    policy = json.loads((ROOT / "iam" / "require-mfa.json").read_text())
+    allows = [
+        stmt
+        for stmt in policy["Statement"]
+        if stmt.get("Effect") == "Allow" and "iam:ListVirtualMFADevices" in vp._as_list(stmt.get("Action"))
+    ]
+    assert allows
+    assert all(stmt.get("Resource") == "*" for stmt in allows)
+
+
 def test_invalid_json_is_error():
     assert levels(vp.validate_document("{nope", "x.json", "scp")) == ["error"]
 
